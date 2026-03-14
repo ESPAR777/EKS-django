@@ -1,0 +1,19 @@
+FROM python:3.11
+
+# Set working directory
+WORKDIR /app
+
+# Copy everything
+COPY . .
+
+# Install dependencies
+RUN pip install --no-cache-dir django gunicorn whitenoise
+
+# Collect static files (optional, can also be done at runtime)
+RUN python manage.py collectstatic --noinput
+
+# Expose port
+EXPOSE 8000
+
+# Run migrations and start server at runtime
+CMD python manage.py migrate && gunicorn --bind 0.0.0.0:8000 studentportal.wsgi:application
